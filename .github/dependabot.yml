@@ -20,3 +20,7 @@ updates:
     directory: /frontend
     schedule:
       interval: monthly
+  - package-ecosystem: pub
+    directory: /mobile
+    schedule:
+      interval: weekly

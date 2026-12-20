@@ -35,10 +35,17 @@ class Branch(models.Model):
 
 class User(AbstractUser):
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STUDENT, db_index=True)
-    phone = models.CharField(max_length=30, blank=True)
+    phone = models.CharField(max_length=30, blank=True, db_index=True)
     whatsapp_opt_in = models.BooleanField(default=True)
     preferred_language = models.CharField(max_length=2, choices=[("ar", "Arabic"), ("en", "English")], default="ar")
     branch = models.ForeignKey(Branch, null=True, blank=True, on_delete=models.SET_NULL, related_name="users")
+
+    def save(self, *args, **kwargs):
+        # Phones are stored in one format (+20...) so WhatsApp sign-in can find them.
+        from .phone import normalize_phone
+
+        self.phone = normalize_phone(self.phone) or self.phone
+        super().save(*args, **kwargs)
 
     @property
     def is_center_staff(self):
@@ -112,3 +119,6 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.created_at:%Y-%m-%d %H:%M} {self.actor} {self.action} {self.model}#{self.object_id}"
+
+
+from .otp import PhoneCode  # noqa: E402,F401  (register the model)

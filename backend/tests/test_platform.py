@@ -29,6 +29,13 @@ def client_for(user):
     return c
 
 
+@pytest.fixture(autouse=True)
+def clear_throttles():
+    from django.core.cache import cache
+
+    cache.clear()
+
+
 @pytest.fixture
 def world(db):
     owner = make_user("owner", Role.OWNER)

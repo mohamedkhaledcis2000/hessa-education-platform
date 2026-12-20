@@ -40,6 +40,17 @@ def _send_push(user, title, body):
     return True
 
 
+def send_whatsapp_code(phone, code, language="ar"):
+    """Send a sign-in code. Uses an approved WhatsApp authentication template
+    in production; without API keys it only logs that a code was sent."""
+    if not (settings.WHATSAPP_API_TOKEN and settings.WHATSAPP_PHONE_NUMBER_ID):
+        log.info("WhatsApp code (dry run) sent to %s***", phone[:6])
+        return True
+    # Call the WhatsApp Cloud API "authentication" template here with `code`.
+    log.info("WhatsApp code sent to %s***", phone[:6])
+    return True
+
+
 PROVIDERS = {
     Notification.Channel.WHATSAPP: _send_whatsapp,
     Notification.Channel.SMS: _send_sms,

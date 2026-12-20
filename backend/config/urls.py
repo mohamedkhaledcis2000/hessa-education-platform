@@ -36,6 +36,9 @@ router.register("announcements", notifications.AnnouncementViewSet, basename="an
 
 api = [
     path("auth/login/", accounts.LoginView.as_view(), name="login"),
+    path("auth/otp/request/", accounts.OTPRequestView.as_view(), name="otp_request"),
+    path("auth/otp/verify/", accounts.OTPVerifyView.as_view(), name="otp_verify"),
+    path("auth/otp/select/", accounts.OTPSelectView.as_view(), name="otp_select"),
     path("auth/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("auth/logout/", accounts.LogoutView.as_view(), name="logout"),
     path("auth/me/", accounts.MeView.as_view(), name="me"),

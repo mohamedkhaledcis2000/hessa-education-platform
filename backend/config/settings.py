@@ -173,6 +173,7 @@ REST_FRAMEWORK = {
         "anon": env("THROTTLE_ANON", "30/minute"),
         "user": env("THROTTLE_USER", "600/minute"),
         "login": env("THROTTLE_LOGIN", "5/minute"),
+        "otp": env("THROTTLE_OTP", "10/hour"),
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),

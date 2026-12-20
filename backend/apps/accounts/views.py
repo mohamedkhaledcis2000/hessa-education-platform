@@ -1,12 +1,14 @@
 import secrets
 
+from django.utils import timezone
+
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
-from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
@@ -15,6 +17,9 @@ from apps.common.audit import AuditedViewSetMixin, log_action
 from apps.common.permissions import IsCenterStaff, IsOwner, StaffWriteOthersRead
 from apps.common.scoping import visible_student_ids
 
+from . import otp
+from .middleware import client_ip
+from .phone import mask_phone, normalize_phone
 from .models import AuditLog, Branch, ParentProfile, Role, StudentProfile, TeacherProfile, User
 from .serializers import (
     AuditLogSerializer, BranchSerializer, ChangePasswordSerializer, MeSerializer,
@@ -23,10 +28,95 @@ from .serializers import (
 
 
 class LoginView(TokenObtainPairView):
-    """JWT login, rate limited per IP to slow down password guessing."""
+    """JWT login with username or email, rate limited per IP to slow down password guessing."""
 
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "login"
+
+    def post(self, request, *args, **kwargs):
+        ident = str(request.data.get("username", "")).strip()
+        if "@" in ident:
+            match = User.objects.filter(email__iexact=ident, is_active=True).first()
+            data = {"username": match.username if match else ident, "password": request.data.get("password", "")}
+            serializer = self.get_serializer(data=data)
+            try:
+                serializer.is_valid(raise_exception=True)
+            except TokenError as e:
+                raise InvalidToken(e.args[0])
+            return Response(serializer.validated_data)
+        return super().post(request, *args, **kwargs)
+
+
+def _account_card(user):
+    """What the 'How would you like to continue?' screen shows for each account."""
+    detail = ""
+    if user.role == Role.PARENT and hasattr(user, "parent_profile"):
+        detail = " & ".join(c.user.first_name for c in user.parent_profile.children.select_related("user"))
+    elif user.role == Role.TEACHER:
+        detail = f"{user.teaching_groups.filter(is_active=True).count()} groups"
+    elif user.role == Role.STUDENT and hasattr(user, "student_profile"):
+        detail = user.student_profile.grade
+    return {"id": user.id, "role": user.role, "name": user.get_full_name() or user.username, "detail": detail}
+
+
+class OTPRequestView(APIView):
+    """Step 1 – send a 6-digit code on WhatsApp to a registered mobile number."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp"
+
+    def post(self, request):
+        phone = normalize_phone(request.data.get("phone"))
+        if not phone:
+            return Response({"phone": ["Enter a valid mobile number."]}, status=status.HTTP_400_BAD_REQUEST)
+        wait = otp.send_code(phone, ip=client_ip(request))
+        # Same answer whether or not the number is registered.
+        return Response({"sent_to": mask_phone(phone), "resend_in": wait})
+
+
+class OTPVerifyView(APIView):
+    """Step 2 – check the code; returns the accounts linked to the number and a short-lived ticket."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request):
+        phone = normalize_phone(request.data.get("phone"))
+        code = str(request.data.get("code", ""))
+        if not phone or not code.isdigit() or len(code) != 6 or not otp.check_code(phone, code):
+            return Response({"detail": "invalid_code"}, status=status.HTTP_400_BAD_REQUEST)
+        users = otp.accounts_for_phone(phone)
+        return Response({"ticket": otp.make_ticket(phone, users), "accounts": [_account_card(u) for u in users]})
+
+
+class OTPSelectView(APIView):
+    """Step 3 – pick one of the linked accounts (student / parent / teacher) and get tokens."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request):
+        data = otp.read_ticket(str(request.data.get("ticket", "")))
+        try:
+            account_id = int(request.data.get("account"))
+        except (TypeError, ValueError):
+            account_id = None
+        if not data or account_id not in data["u"]:
+            return Response({"detail": "invalid_ticket"}, status=status.HTTP_400_BAD_REQUEST)
+        user = User.objects.filter(id=account_id, phone=data["p"], is_active=True).first()
+        if user is None:
+            return Response({"detail": "invalid_ticket"}, status=status.HTTP_400_BAD_REQUEST)
+        refresh = RefreshToken.for_user(user)
+        user.last_login = timezone.now()
+        user.save(update_fields=["last_login"])
+        log_action("login_otp", user, actor=user)
+        return Response({"access": str(refresh.access_token), "refresh": str(refresh), "user": MeSerializer(user).data})
 
 
 class LogoutView(APIView):
