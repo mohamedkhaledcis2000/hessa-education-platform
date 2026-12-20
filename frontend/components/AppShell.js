@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { logout, useAuth } from "@/lib/auth";
 import { useLang } from "@/lib/i18n";
+import Logo from "./Logo";
 import { Loading, cx } from "./ui";
 
 const NAV = {
@@ -42,12 +43,8 @@ export default function AppShell({ children }) {
         "fixed inset-y-0 start-0 z-40 w-64 shrink-0 border-e border-line bg-white p-4 transition md:static",
         !open && "max-md:ltr:-translate-x-full max-md:rtl:translate-x-full",
       )}>
-        <div className="mb-8 flex items-center gap-2 px-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-lg font-extrabold text-white">E</div>
-          <div>
-            <div className="font-extrabold leading-tight">{t("appName")}</div>
-            <div className="text-xs text-muted">{t(user.role === "parent" || user.role === "student" ? "home" : "dashboard")}</div>
-          </div>
+        <div className="mb-8 px-2">
+          <Logo size={30} />
         </div>
         <nav className="space-y-1">
           {items.map((key) => {

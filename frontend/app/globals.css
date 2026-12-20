@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe6ff;
-  --color-brand-500: #3b6cf6;
-  --color-brand-600: #2753e0;
-  --color-brand-700: #1f43b5;
-  --color-ink: #0f1b3d;
-  --color-muted: #64708a;
-  --color-line: #e5e9f2;
-  --color-canvas: #f5f7fb;
-  --font-sans: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+  /* HESSA brand (from the Figma designs) */
+  --color-brand-50: #efe9fa;
+  --color-brand-100: #ddd2f3;
+  --color-brand-500: #9273cc;
+  --color-brand-600: #805ec0;
+  --color-brand-700: #6a49ad;
+  --color-navy: #2b2141;
+  --color-ink: #1e1a2e;
+  --color-muted: #6e6a7c;
+  --color-line: #e6e2ef;
+  --color-canvas: #f7f6fb;
+  --font-sans: "Poppins", "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
 }
 
 html,

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useSyncExternalStore
 
 const dict = {
   en: {
-    appName: "Education Center", tagline: "Run your center from one place",
+    appName: "HESSA", tagline: "Run your center from one place",
     signIn: "Sign in", username: "Username", password: "Password", signingIn: "Signing in…",
     invalid_credentials: "Wrong username or password.", too_many_attempts: "Too many attempts. Wait a minute and try again.",
     dashboard: "Dashboard", students: "Students", groups: "Groups & courses", schedule: "Schedule",
@@ -45,10 +45,17 @@ const dict = {
     relation: "Relation", error: "Something went wrong.", file: "File", video: "Video link", addMaterial: "Add material",
     view: "View", days: "days", owner: "Owner", admin: "Reception", student: "Student", parent: "Parent",
     fawry: "Fawry", instapay: "InstaPay", wallet: "Mobile wallet",
+    welcome: "Welcome to HESSA", welcomeSub: "Sign in with the mobile number registered at your center.",
+    mobileNumber: "Mobile number", whatsappHint: "We'll send a 6-digit code on WhatsApp", sendCode: "Send code",
+    or: "or", signInPassword: "Sign in with email or username", signInPhone: "Sign in with mobile number",
+    emailOrUsername: "Email or username", enterCode: "Enter the verification code",
+    codeSent: "We sent a 6-digit code on WhatsApp to", changeNumber: "Change number", verify: "Verify",
+    resendIn: "Resend code in", resend: "Resend code", invalid_code: "The code is wrong or expired.",
+    howContinue: "How would you like to continue?", studentDesc: "Classes, homework, grades",
     weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   },
   ar: {
-    appName: "مركز التعليم", tagline: "أدر مركزك من مكان واحد",
+    appName: "حصة", tagline: "أدر مركزك من مكان واحد",
     signIn: "تسجيل الدخول", username: "اسم المستخدم", password: "كلمة المرور", signingIn: "جارٍ الدخول…",
     invalid_credentials: "اسم المستخدم أو كلمة المرور غير صحيحة.", too_many_attempts: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
     dashboard: "لوحة التحكم", students: "الطلاب", groups: "المجموعات والكورسات", schedule: "الجدول",
@@ -89,6 +96,13 @@ const dict = {
     relation: "صلة القرابة", error: "حدث خطأ.", file: "ملف", video: "رابط الفيديو", addMaterial: "إضافة مادة",
     view: "عرض", days: "يوم", owner: "المالك", admin: "الاستقبال", student: "طالب", parent: "ولي أمر",
     fawry: "فوري", instapay: "إنستاباي", wallet: "محفظة إلكترونية",
+    welcome: "أهلاً بك في حصة", welcomeSub: "سجّل الدخول برقم الموبايل المسجل في المركز.",
+    mobileNumber: "رقم الموبايل", whatsappHint: "سنرسل لك كود من 6 أرقام على واتساب", sendCode: "إرسال الكود",
+    or: "أو", signInPassword: "الدخول بالبريد الإلكتروني أو اسم المستخدم", signInPhone: "الدخول برقم الموبايل",
+    emailOrUsername: "البريد الإلكتروني أو اسم المستخدم", enterCode: "أدخل كود التحقق",
+    codeSent: "أرسلنا كود من 6 أرقام على واتساب إلى", changeNumber: "تغيير الرقم", verify: "تحقق",
+    resendIn: "إعادة الإرسال بعد", resend: "إعادة إرسال الكود", invalid_code: "الكود غير صحيح أو انتهت صلاحيته.",
+    howContinue: "كيف تريد المتابعة؟", studentDesc: "الحصص، الواجبات، الدرجات",
     weekdays: ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
   },
 };
