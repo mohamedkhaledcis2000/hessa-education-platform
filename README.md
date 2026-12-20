@@ -1,16 +1,17 @@
-# Education Center Platform
+# HESSA – Education Center Platform
 
 One platform to run an education center end to end: enrollment, class
 scheduling, attendance, payments, assignments and parent communication.
-It has a web dashboard for staff and screens for teachers, students and parents,
-in **Arabic and English** with right-to-left support.
+A **web dashboard** for staff and a **mobile app** for students, parents and
+teachers, in **Arabic and English** with right-to-left support.
 
-| Part | Technology |
-| --- | --- |
-| Frontend | Next.js 16 (React 19), Tailwind CSS |
-| Backend | Python, Django 5.2 LTS, Django REST Framework |
-| Database | MySQL 8 |
-| Auth | JWT in httpOnly cookies (via a Next.js server proxy) |
+| Part | Technology | Folder |
+| --- | --- | --- |
+| Web dashboard | Next.js 16 (React 19), Tailwind CSS | `frontend/` |
+| Mobile app | Flutter / Dart (Android and iOS) | `mobile/` |
+| Backend API | Python, Django 5.2 LTS, Django REST Framework | `backend/` |
+| Database | MySQL 8 | |
+| Sign-in | Mobile number + 6-digit WhatsApp code, or email/username + password | |
 
 ## What's included (Phase 1 – MVP)
 
@@ -26,6 +27,12 @@ in **Arabic and English** with right-to-left support.
 | Notifications | In-app inbox plus push, WhatsApp and SMS hooks; announcements to everyone, a role or a group |
 | Roles | Owner, admin/reception, teacher, student, parent, each with their own menu and data scope; audit log |
 | Reports | Dashboard, daily cash, attendance per group, unpaid fees (with WhatsApp link), enrollment, teacher hours |
+
+## Mobile app
+
+See [mobile/README.md](mobile/README.md). Every push builds and tests the app
+on GitHub Actions; the Android APK can be downloaded from the run's
+**Artifacts** (`hessa-apk`).
 
 ## Run it with Docker
 
@@ -103,6 +110,10 @@ backend/
   apps/reports/      dashboard and reports
   apps/common/       permissions, row scoping, upload checks, protected downloads
   tests/
+mobile/
+  lib/screens/       language, phone sign-in, WhatsApp code, account choice,
+                     home, tasks, attendance, fees, schedule, profile
+  lib/services/      API client (tokens in secure storage, auto refresh)
 frontend/
   app/(app)/         dashboard, students, groups, schedule, attendance, payments,
                      assignments, materials, teachers, parents, reports, notifications, settings
@@ -114,4 +125,4 @@ frontend/
 
 - **Phase 2:** online quizzes and question bank, gradebook and monthly report-card PDF, live classes, parent–center chat, teacher payroll.
 - **Phase 3:** owner analytics across branches, CRM and trial sessions, gamification, AI at-risk alerts, public booking website, inventory.
-- **Mobile app:** the API is ready for a Flutter or React Native app for students and parents.
+- **Mobile:** push notifications (Firebase), in-app payments, move to Flutter's new `material_ui` package.
