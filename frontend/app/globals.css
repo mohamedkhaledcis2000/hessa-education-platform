@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6ff;
+  --color-brand-500: #3b6cf6;
+  --color-brand-600: #2753e0;
+  --color-brand-700: #1f43b5;
+  --color-ink: #0f1b3d;
+  --color-muted: #64708a;
+  --color-line: #e5e9f2;
+  --color-canvas: #f5f7fb;
+  --font-sans: "Cairo", "Segoe UI", Tahoma, system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Print only the receipt when printing one. */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; }
+}

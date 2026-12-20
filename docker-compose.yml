@@ -1,0 +1,67 @@
+# Local / single-server deployment: MySQL + Django API + Next.js web app.
+# 1. cp backend/.env.example backend/.env  and fill in the secrets
+# 2. cp .env.example .env                  and set the MySQL passwords
+# 3. docker compose up -d --build
+# 4. docker compose exec backend python manage.py createsuperuser
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: education_center
+      MYSQL_USER: edu_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+    # The database port is NOT published: only the backend can reach it.
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    expose:
+      - "8000"
+
+  scheduler:
+    # Hourly jobs: assignment reminders, missed-task alerts, fee reminders at 9:00.
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      - backend
+    command: >
+      sh -c 'while true; do
+        python manage.py run_scheduled_jobs $$( [ "$$(date +%H)" = "09" ] && echo --daily );
+        sleep 3600; done'
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql_data:
+  media:

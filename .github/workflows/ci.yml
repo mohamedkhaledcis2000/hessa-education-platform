@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege for the workflow token.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: education_center
+          MYSQL_USER: edu_app
+          MYSQL_PASSWORD: ci-only-password
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-retries=10
+    env:
+      DJANGO_DEBUG: "true"
+      DB_HOST: 127.0.0.1
+      DB_PASSWORD: ci-only-password
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y default-libmysqlclient-dev pkg-config
+      - run: pip install -r requirements-dev.txt
+      - name: Let the test user create the test database
+        run: mysql -h 127.0.0.1 -uroot -pci-only-root-password -e "GRANT ALL ON test_education_center.* TO 'edu_app'@'%';"
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python -m pytest
+      - name: Production settings check
+        run: DJANGO_DEBUG=false DJANGO_SECRET_KEY=$(python -c "import secrets;print(secrets.token_urlsafe(50))") python manage.py check --deploy --fail-level WARNING
+      - name: Security lint (bandit)
+        run: bandit -q -r apps config -x tests -ll
+      - name: Known-vulnerability scan (pip-audit)
+        run: pip-audit -r requirements.txt
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
